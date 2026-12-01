@@ -27,7 +27,7 @@ There might be more! I honestly can't remember.
 
 Then, there's also:
 
-<img width="945" height="161" alt="shrapnel_logo_outlined border" src="https://github.com/user-attachments/assets/9c021297-5988-47ae-95c3-7552182d6692" />
+<img height="161" alt="shrapnel_logo_outlined border" src="https://github.com/user-attachments/assets/9c021297-5988-47ae-95c3-7552182d6692" />
 
 # Shrapnel - A Modern Level Editor for Duke Nukem
 
