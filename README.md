@@ -1,4 +1,4 @@
-<img width="817" height="161" alt="techbot_logo_border" src="https://github.com/user-attachments/assets/8ebad9f8-7903-40cf-a098-59e1c98b9ccf" />
+<img height="161" alt="techbot_logo_border" src="https://github.com/user-attachments/assets/8ebad9f8-7903-40cf-a098-59e1c98b9ccf" />
 
 # Techbot - An Enhanced PC Port of Apogee's "Duke Nukem"
 
@@ -21,7 +21,7 @@ of new features including:
  - Quicksave and Quickload
  - Support for custom levels built in Shrapnel
 
-<img width="794" height="449" alt="duke_improvements" src="https://github.com/user-attachments/assets/daafa249-1587-47f8-a6c4-5528030ee3fc" />
+<img height="449" alt="duke_improvements" src="https://github.com/user-attachments/assets/daafa249-1587-47f8-a6c4-5528030ee3fc" />
 
 There might be more! I honestly can't remember.
 
