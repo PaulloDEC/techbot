@@ -1,6 +1,6 @@
 <img width="817" height="161" alt="techbot_logo_border" src="https://github.com/user-attachments/assets/8ebad9f8-7903-40cf-a098-59e1c98b9ccf" />
 
-# Techbot - An Enhanced PC Port of Duke Nukem
+# Techbot - An Enhanced PC Port of Apogee's "Duke Nukem"
 
 **AI Disclosure: Pretty much the entire project was created by Claude AI. Widescreen-enhanced backdrop artwork and custom HUDs are the exception.**
 
