@@ -169,12 +169,14 @@ void pf_speaker(uint16_t div) { spk_div = div; }
 static void open_audio(void)
 {
     SDL_AudioSpec want, have;
-    /* A default-device open can block on Windows when SDL finds no outputs.
-     * A count of -1 means enumeration is unavailable, so still try the open. */
-    if (SDL_GetNumAudioDevices(0) == 0) {
-        port_log("audio: none (no playback devices available)");
+#ifdef _WIN32
+    const char *driver = SDL_GetCurrentAudioDriver();
+    /* Other backends can open a default device without enumerating any. */
+    if (driver && !strcmp(driver, "wasapi") && SDL_GetNumAudioDevices(0) == 0) {
+        port_log("audio: none (no WASAPI playback devices available)");
         return;
     }
+#endif
     SDL_zero(want);
     want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 1; want.samples = 512; want.callback = audio_cb;
     audio = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
