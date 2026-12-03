@@ -166,6 +166,25 @@ static void audio_cb(void *ud, Uint8 *stream, int len)
     }
 }
 void pf_speaker(uint16_t div) { spk_div = div; }
+static void open_audio(void)
+{
+    SDL_AudioSpec want, have;
+#ifdef _WIN32
+    const char *driver = SDL_GetCurrentAudioDriver();
+    /* Other backends can open a default device without enumerating any. */
+    if (driver && !strcmp(driver, "wasapi") && SDL_GetNumAudioDevices(0) == 0) {
+        port_log("audio: none (no WASAPI playback devices available)");
+        return;
+    }
+#endif
+    SDL_zero(want);
+    want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 1; want.samples = 512; want.callback = audio_cb;
+    audio = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+    if (!audio) { port_log("audio: none (%s)", SDL_GetError()); return; }
+    audio_rate = have.freq;
+    port_log("audio: %d Hz, %d-sample buffer", have.freq, have.samples);
+}
+
 void pf_audio_lock(void)   { if (audio) SDL_LockAudioDevice(audio); }
 void pf_audio_unlock(void) { if (audio) SDL_UnlockAudioDevice(audio); }
 
@@ -1152,12 +1171,7 @@ void pf_sdl_play_begin(SDL_Window *w, SDL_Renderer *r)
         if (tex) SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
     }
     if (!audio) {                        /* the first play-test: sound and a controller */
-        SDL_AudioSpec want, have;
-        if (!SDL_WasInit(SDL_INIT_AUDIO)) SDL_InitSubSystem(SDL_INIT_AUDIO);
-        SDL_memset(&want, 0, sizeof want);
-        want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 1; want.samples = 512; want.callback = audio_cb;
-        audio = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
-        if (audio) audio_rate = have.freq;
+        if (SDL_WasInit(SDL_INIT_AUDIO) || SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) open_audio();
     }
     if (!pad) {
         int i;
@@ -1213,7 +1227,6 @@ int main(int argc, char **argv)
     int scale = -1, fullscreen = -1, i, gargc = 1, ep = 0, dir_given = 0;
     const char *pack_arg = NULL;
     char *gargv[4] = {"dn1", 0, 0, 0};
-    SDL_AudioSpec want, have;
     for (i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--dir") && i + 1 < argc) { gamedir = argv[++i]; dir_given = 1; }
         else if (!strcmp(argv[i], "--scale") && i + 1 < argc) scale = atoi(argv[++i]);
@@ -1391,12 +1404,9 @@ int main(int argc, char **argv)
     }
     SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
     update_view();
-    SDL_memset(&want, 0, sizeof want);
-    want.freq = 44100; want.format = AUDIO_S16SYS; want.channels = 1; want.samples = 512; want.callback = audio_cb;
     port_log_step("opening audio");
-    audio = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
-    if (audio) { audio_rate = have.freq; SDL_PauseAudioDevice(audio, 0); port_log("audio: %d Hz, %d-sample buffer", have.freq, have.samples); }
-    else port_log("audio: none (%s)", SDL_GetError());
+    open_audio();
+    if (audio) SDL_PauseAudioDevice(audio, 0);
     port_log_step("looking for a controller");
     for (i = 0; i < SDL_NumJoysticks(); i++)
         if (SDL_IsGameController(i)) { pad = SDL_GameControllerOpen(i); pad_detect_style(); break; }
