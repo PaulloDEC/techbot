@@ -335,6 +335,23 @@ static void pad_detect_style(void)
 #endif
 }
 
+#ifndef PF_SDL_EMBED
+/* full screen: the mouse cursor hides 3 seconds after the mouse last moved,
+ * and comes back when it moves.  In a window it always shows.  (Not built
+ * into Shrapnel, whose window has its own cursor.) */
+static Uint32 mouse_moved_at;
+static void cursor_update(void)
+{
+    static int hidden, was_fs;
+    int fs = win && (SDL_GetWindowFlags(win) & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_FULLSCREEN_DESKTOP)) != 0;
+    int hide;
+    if (fs && !was_fs) mouse_moved_at = SDL_GetTicks();   /* just gone full screen: start counting now */
+    was_fs = fs;
+    hide = fs && SDL_TICKS_PASSED(SDL_GetTicks(), mouse_moved_at + 3000);
+    if (hide != hidden) { SDL_ShowCursor(hide ? SDL_DISABLE : SDL_ENABLE); hidden = hide; }
+}
+#endif
+
 static void poll_events(void)
 {
     SDL_Event e;
@@ -386,10 +403,18 @@ static void poll_events(void)
                 SDL_GameControllerClose(pad); pad = NULL; input_device = DEV_KEYBOARD;
             }
             break;
+#ifndef PF_SDL_EMBED
+        case SDL_MOUSEMOTION: case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEWHEEL:
+            mouse_moved_at = SDL_GetTicks();
+            break;
+#endif
         default: break;
         }
     }
     if (pad) pad_update();
+#ifndef PF_SDL_EMBED
+    cursor_update();
+#endif
 }
 int pf_joystick_buttons(void) { return pad_buttons; }
 
@@ -1235,6 +1260,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--to-menu")) port_start_at_menu = 1;     /* after an episode switch */
         else if (!strcmp(argv[i], "--pack") && i + 1 < argc) pack_arg = argv[++i];   /* a level or episode made in Shrapnel */
         else if (!strcmp(argv[i], "--patch") && i + 1 < argc) port_patch_extra = argv[++i];   /* a patch to test (Shrapnel) */
+        else if (!strcmp(argv[i], "--test")) port_test_run = 1;   /* started by Shrapnel's Play in Techbot */
         else if ((!strcmp(argv[i], "--level") || !strcmp(argv[i], "--level-index")) && i + 1 < argc) {
             int raw = argv[i][7] == '-';
             port_start_level = port_parse_level(argv[++i], raw);
@@ -1276,6 +1302,7 @@ int main(int argc, char **argv)
              cfg.widescreen == ASPECT_16_9 ? "wide_16_9" : cfg.widescreen ? "wide_fill" : "classic",
              cfg.hud == HUD_IMMERSIVE ? "slim_overlay" : cfg.hud == HUD_OFF ? "off" : cfg.hud ? "slim_fixed" : "classic", cfg.smooth,
              cfg.scaling == SCALE_NEAREST ? "nearest" : "sharp", cfg.sound, cfg.volume, cfg.fullscreen, cfg.scale, cfg.episode);
+    if (port_test_run) port_log("test run (Shrapnel): no high scores asked for or saved");
     if (scale < 1) scale = cfg.scale;
     if (fullscreen < 0) fullscreen = cfg.fullscreen;
     saved_argv = argv;

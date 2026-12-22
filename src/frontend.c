@@ -173,7 +173,7 @@ void load_high_scores(void)
 }
 void save_high_scores(void)
 {
-    if (port_no_disk) return;            /* (port) a play-test in Shrapnel */
+    if (port_no_disk || port_test_run) return;   /* (port) a play-test from Shrapnel */
     FILE *f = fopen(game_path(pack_file_name(ds_str(0x3757))), "w");
     int i;
     if (!f) return;

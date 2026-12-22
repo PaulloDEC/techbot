@@ -408,12 +408,14 @@ end_game:
     set_draw_page(0);
     ui_clear_page0();
     set_display_page(0);
-    enter_high_score();
-    SPIN_WHILE(!(last_scancode & 0x80));
-    last_scancode = 0;
-    ui_high_scores(7);
-    pf_delay_ms(300);
-    ui_wait_cursor(0x1F, 0x14);
+    if (!port_no_disk && !port_test_run) {   /* (port) a play-test from Shrapnel: no score to keep */
+        enter_high_score();
+        SPIN_WHILE(!(last_scancode & 0x80));
+        last_scancode = 0;
+        ui_high_scores(7);
+        pf_delay_ms(300);
+        ui_wait_cursor(0x1F, 0x14);
+    }
     timer_ticks = 0;
     demo_record = 0;
     demo_play = 0;

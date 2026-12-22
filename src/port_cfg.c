@@ -48,7 +48,7 @@ void cfg_default_pad(void)
 
 void cfg_defaults(void)
 {
-    cfg.mode = MODE_ORIGINAL;
+    cfg.mode = MODE_ENHANCED;            /* (a new install; techbot.cfg keeps the player's choice) */
     cfg.cursor_menus = 1;
     cfg.scale = 4;
     cfg.scaling = SCALE_SHARP;

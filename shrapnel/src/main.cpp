@@ -5564,7 +5564,7 @@ static void play_in_techbot(void)
 #endif
         SDL_free(base);
         const ProjEntry &e = proj.entries[cur];
-        if (!launch_program({ exe, "--dir", shrapnel_game_dir, "--patch", path, "--episode", std::to_string(e.pep),
+        if (!launch_program({ exe, "--dir", shrapnel_game_dir, "--test", "--patch", path, "--episode", std::to_string(e.pep),
                               "--level-index", std::to_string(e.pslot) }, err)) {
             say(err + " (Techbot needs to be in the same folder as Shrapnel)");
             return;
@@ -5600,7 +5600,7 @@ static void play_in_techbot(void)
         "techbot";
 #endif
     SDL_free(base);
-    if (!launch_program({ exe, "--dir", shrapnel_game_dir, "--pack", path }, err)) {
+    if (!launch_program({ exe, "--dir", shrapnel_game_dir, "--test", "--pack", path }, err)) {
         say(err + " (Techbot needs to be in the same folder as Shrapnel)");
         return;
     }

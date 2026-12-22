@@ -392,7 +392,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) max_frames = atol(argv[++i]);
         else if (!strcmp(argv[i], "--dump") && i + 1 < argc) dump = fopen(argv[++i], "wb");
         else if (!strcmp(argv[i], "--shots") && i + 2 < argc) { shot_prefix = argv[++i]; shot_every = atoi(argv[++i]); }
-        else if (!strcmp(argv[i], "--cursor-menus")) { cfg_defaults(); cfg.cursor_menus = 1; }
+        else if (!strcmp(argv[i], "--cursor-menus")) { cfg_defaults(); cfg.mode = MODE_ORIGINAL; cfg.cursor_menus = 1; }
         else if (!strcmp(argv[i], "--pad-labels") && i + 1 < argc) { input_device = DEV_PAD; pad_style = atoi(argv[++i]); }
         else if (!strcmp(argv[i], "--present-sim") && i + 1 < argc) { psim_hz = atof(argv[++i]); cfg.mode = MODE_ENHANCED; cfg.smooth = 1; }
         else if (!strcmp(argv[i], "--wide") && i + 1 < argc) {

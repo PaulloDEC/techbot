@@ -210,6 +210,7 @@ void load_keys(const char *name)
     fclose(f);
 }
 int port_no_disk;                        /* (port) see port.h */
+int port_test_run;                       /* (port) see port.h */
 int port_sim;                            /* (port) see port.h */
 int port_boxes_open;                     /* (port) see port.h */
 void save_keys(const char *name)

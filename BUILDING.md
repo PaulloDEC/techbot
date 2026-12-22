@@ -174,7 +174,7 @@ Options:
 | `--level N` | skip the title, menu and intro and start a new game at level N (1-10) of the episode |
 | `--level-index I` | the same by the EXE's level table index (0-20: even = level, odd = the hallway after it, 20 = the demo map) |
 | `--scale N` | initial window size, 320x240 x N (default 4 = 1280x960); the window is resizable and keeps 4:3 |
-| `--fullscreen` | start in borderless fullscreen; **Alt+Enter** toggles at any time |
+| `--fullscreen` | start in borderless fullscreen; **Alt+Enter** toggles at any time (in fullscreen the mouse cursor hides 3 seconds after the mouse last moved) |
 | `asp`, `g` | passed through as the original's command-line switches |
 
 On Windows Techbot runs as a normal windowed program with its own icon
@@ -204,7 +204,8 @@ Techbot.  Put them in a folder called `LEVELS` inside the game folder:
 number of levels) and starts the one you pick, with no intro.  A pack made
 with another episode's art switches Techbot to that episode first, as
 *E)pisode select* does.  `techbot --pack <file>` starts one directly (this is
-what Shrapnel's *Play in Techbot* uses).
+what Shrapnel's *Play in Techbot* uses, with `--test`: a test run asks for no
+high-score name at the end of a game, and writes no high scores).
 
 A pack plays like a stock episode, with what Shrapnel set: its own number of
 levels, each with its two backdrops (from any episode in the folder, or
@@ -557,7 +558,7 @@ never changed by port settings.
 ```ini
 episode = 1            # 1, 2 or 3: which DNx.EXE in the folder to start
 volume = 5             # 0 (off) .. 5 (full), in 20% steps
-mode = original        # original | enhanced (enhanced features arrive in later versions)
+mode = enhanced        # enhanced (the default) | original
 menus = cursor         # cursor | classic (letter keys only, exactly as in DOS)
 smooth = display       # Enhanced mode in-between frames: off | 30 | 60 | 120 | display
 aspect = wide_16_9     # Enhanced mode: classic (4:3) | wide_16_9 | wide_fill (follows the display)
@@ -727,7 +728,8 @@ a level starts.  The ones switched off are kept in `TECHBOT.CFG`
 (`patch_off = <file>`, a line each).  `techbot --patch <file>` applies one
 more for that run, even in Original mode: Shrapnel's *Play in Techbot* uses
 it, with `--episode` and `--level-index`, to start straight in the level
-shown.
+shown, and `--test`, so a test of a patch leaves the episode's high scores
+alone.
 
 **In Shrapnel:** *New patch* (the start screen's Patch card) opens the stock
 levels of every episode in the game folder - ten levels and the hallway each
@@ -1165,6 +1167,8 @@ Back in the editor, the path Duke took is drawn over the map until the next
 edit; **Play-test path** in the status bar (or *View > Play-test path*)
 hides and shows it.  Quicksave and quickload are off during a play-test, and nothing it
 does (score, high scores, saved games, demos) is written to the game folder.
+Quitting a play-test (Esc, then Y) ends it straight away, with no high-score
+name to enter.
 
 ### Self-test
 

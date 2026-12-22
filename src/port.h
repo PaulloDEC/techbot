@@ -326,6 +326,9 @@ void ed_reach_result(EdReach *out);
 void ed_reach_end(void);
 /* nothing is written to the game folder while set (a play-test) */
 extern int port_no_disk;
+/* Techbot started by Shrapnel's Play in Techbot (--test): the end of a game
+ * asks for no high-score name and the table is left as it was (files.c) */
+extern int port_test_run;
 /* Shrapnel's movement search is running the game's movement code: no sound,
  * no dust, nothing drawn (files.c) */
 extern int port_sim;
