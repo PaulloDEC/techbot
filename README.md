@@ -1,212 +1,189 @@
-<img height="161" alt="techbot_logo_border" src="https://github.com/user-attachments/assets/8ebad9f8-7903-40cf-a098-59e1c98b9ccf" />
+<img width="817" height="161" alt="techbot_logo" src="https://github.com/user-attachments/assets/c5611e52-1a18-4718-9926-dda3906753e1" />
 
-# Techbot - An Enhanced PC Port of Apogee's "Duke Nukem"
+# Techbot - An Enhanced PC Port of "Duke Nukem"
 
 **AI Disclosure: Pretty much the entire project was created by Claude AI. Widescreen-enhanced backdrop artwork and custom HUDs are the exception.**
 
-## The Human Bit
+Techbot is a native, modern PC version of the original **Duke Nukem**, Apogee's 1991 DOS platformer. It's named after Dr. Proton's robot henchmen, and runs all three episodes directly on Windows and Linux. Play the game the classic way, or take advantage of widescreen, smooth motion, controller support, quicksaves and custom levels.
 
-Techbot brings the original Duke Nukem DOS game to modern Windows and Linux with 
-a host of optional enhancements. Play the game the classic way, or take advantage 
-of new features including:
+It also comes with **[Shrapnel](#shrapnel---a-modern-level-editor-for-duke-nukem)**, a brand new level editor for making your own levels and episodes.
 
- - Support for widescreen displays
- - Multiple HUD options ranging from authentic to minimal
- - Full controller support, including menus
- - Fully re-bindable controls
- - In-game episode switching
- - Interpolation for smoother motion
- - Backdrop artwork extended (by hand, by a human) for widescreen play
- - Improved sound playback
- - Quicksave and Quickload
- - Support for custom levels built in Shrapnel
+**Jump to:** [Getting started](#getting-started) · [What's new](#whats-new) · [Shrapnel, the level editor](#shrapnel---a-modern-level-editor-for-duke-nukem) · [Under the hood](#under-the-hood)
 
-<img height="449" alt="duke_improvements" src="https://github.com/user-attachments/assets/daafa249-1587-47f8-a6c4-5528030ee3fc" />
+| | | |
+| :---: | :---: | :---: |
+| <img width="3840" height="2160" alt="Screenshot (21)" src="https://github.com/user-attachments/assets/948b3aab-d7c7-4187-815e-73f2da19bf20" /> | <img width="3840" height="2160" alt="Screenshot (22)" src="https://github.com/user-attachments/assets/a434daa6-bed2-4371-a1fd-d3ceaf4331a1" /> | <img width="3840" height="2160" alt="Screenshot (23)" src="https://github.com/user-attachments/assets/83e6a2dc-1be3-4d45-af7c-fb6bb2e99d8d" /> |
+| *Re-experience the 1991 classic* | *Loads of new control and visual options* | *A more accessible way to play* |
 
-There might be more! I honestly can't remember.
+## Getting started
 
-Then, there's also:
+One download includes both Techbot and Shrapnel.
 
-<img height="161" alt="shrapnel_logo_outlined border" src="https://github.com/user-attachments/assets/9c021297-5988-47ae-95c3-7552182d6692" />
+**You'll need:**
 
-# Shrapnel - A Modern Level Editor for Duke Nukem
+- A 64-bit Windows or Linux PC
+- Your own copy of Duke Nukem **version 2.0**, with any or all of its three episodes. This is the version that calls itself "Duke Nukum" on screen. Other versions probably won't work.
 
-**AI Disclosure: As with Techbot, Shrapnel is entirely produced using Claude AI. The logo and the sample level are the exceptions.**
+No game data is included.
 
-Shrapnel allows users to edit existing levels or create entirely new
-ones in a clean, modern editor. Key features include:
+1. **Find your Duke Nukem folder**: the one with `DN1.EXE`, `DN2.EXE` or `DN3.EXE` in it. All three episodes can share one folder.
+2. **Download the latest release** for your system from the [Releases](../../releases) page.
+3. **Unzip everything into your Duke Nukem folder.**
+4. **Run `techbot.exe`** (Windows) or `techbot` (Linux) to play, or `shrapnel.exe` / `shrapnel` to make levels.
 
- - Support for Techbot enhanced or DOS compatible episodes
- - Clean, easy-to-use interface
- - Painstakingly categorised tiles, grouped by theme
- - Level checking tool that scans your level for issues
- - In-editor playtesting
- - ...and much more!
+The new features need the game mode to be set to **Enhanced**. In version 1.0.2 and earlier, a new install starts in **Original** mode, so switch it over in the options. Techbot never changes the original game's program or data files.
 
-If you're asking "Why?" about all of this, it's a valid question. Like many projects, this
-one started out simply because I had a couple of weeks of Claude to burn, and I was
-curious. Eventually it became clear that the project was going to be good enough to
-share, and so here we are.
+**Linux:** SDL2 needs to be installed (`sudo apt install libsdl2-2.0-0` on Ubuntu and Pop!_OS). The build needs a system from around Ubuntu 22.04 or newer. **Steam Deck** hasn't been tested yet.
 
-## The AI Bit (everything below this point)
+**If it doesn't start:**
 
-Techbot (named after Dr. Proton's robot henchmen) is an enhanced PC port of
-Duke Nukem (1991), all three episodes, built on a complete decompilation of
-the original.  Shrapnel is a level editor built on the same code, so what it
-draws, checks and play-tests is exactly what the game does.
+- **"No DN1.EXE, DN2.EXE or DN3.EXE found"** means Techbot isn't in the game folder, or your copy isn't version 2.0. The supported files are exactly 54,688 bytes (`DN1.EXE`), 54,595 bytes (`DN2.EXE`) and 54,439 bytes (`DN3.EXE`).
+- **A missing `VCRUNTIME140.dll` or `MSVCP140.dll`** means Windows needs Microsoft's free Visual C++ Redistributable (x64).
+- For anything else, look in `TECHBOT.LOG` in the game folder.
 
-The core is a C reconstruction of `DN1.EXE` (v1.0, Turbo C 2.0,
-LZEXE-packed).  `DN2.EXE` and `DN3.EXE` (Episodes 2 and 3) are the same
-program built with different text and data; the port runs them too, from
-their own executables (see `docs/VERIFICATION.md`).  It is verified against
-the original executable running in an x86 emulator: game state **and** every
-rendered pixel match frame-for-frame (details below).
+## What's new
 
-**No game data is included.**  Graphics, levels, sounds, text and constant
-tables are read at runtime from your own copy of the game, including the
-EXE itself (unpacked in memory by `src/exe.c`).  Neither program ever writes
-into the game folder's original files.
+**Original mode** plays exactly like the DOS game. **Enhanced mode** adds everything below, and most of it can be adjusted to taste.
 
-## Techbot
+**The big ones**
 
-### Options
+- **Widescreen.** Play in 4:3, 16:9 or an ultrawide view that fills your display, with backdrops extended by hand, by a human.
+- **Smooth motion.** In-between frames at up to your display's full refresh rate, while the game runs at its original speed.
+- **Modern controls.** Full controller support, including menus and name entry, with keys and buttons you can remap. On-screen prompts show your controller's own button names.
+- **Quicksave and quickload.** Save anywhere, with F5 and F9 or the bumpers. The original's hallway saves are still there too.
+- **Custom levels and episodes.** Play levels made in Shrapnel, straight from the main menu.
 
-Techbot plays exactly like the original in **Original** game mode.  In
-**Enhanced** mode these settings (Options menu) shape how it looks and sounds:
+| <img width="550" alt="Duke Nukem in Techbot, comparing the HUD options" src="https://github.com/user-attachments/assets/daafa249-1587-47f8-a6c4-5528030ee3fc" /> |
+| :---: |
+| *Play your way with various HUD and aspect-ratio options* |
 
-**Aspect**
-- **Classic** - a 4:3 presentation, just like the original
-- **Wide (16:9)** - a modern 16:9 presentation (the default)
-- **Wide (Fill)** - an ultrawide presentation that fills your display
+**Also included**
 
-**HUD**
-- **Classic** - just like the original
-- **Slim Overlay** - a slimline HUD, displayed over a full-screen playfield
-- **Slim Fixed** - a slimline HUD, displayed in a fixed panel below the playfield
-- **Off** - no HUD at all, with a full-screen playfield (Tab toggles it in play)
+- Four HUD styles: Classic, Slim Overlay, Slim Fixed or Off (Tab toggles it as you play)
+- Three sound styles: Classic, Improved (sounds can overlap) or Wacky (it's bad, but too funny not to keep)
+- Switching between episodes without leaving the game
+- Cursor-driven menus, with the original letter keys still working
+- Volume control, crisp scaling, high-DPI support and Alt+Enter for fullscreen
+- Support for patches to the original levels, made in Shrapnel
 
-**Sound**
-- **Classic** - just like the original
-- **Improved** - authentic, but improved under the hood (the default)
-- **Wacky** - an experimental variant
+**To play custom levels**, put `.LEV` and `.EPI` files in the `LEVELS` folder inside your game folder, then choose **U)ser levels** on the main menu. Patches (`.PAT`) go in the `PATCHES` folder.
 
-Smooth motion (in-between frames at the display's refresh rate), quicksave
-and quickload (one slot per episode), controller support with button names in
-the prompts, remappable keys, and widescreen replacement art from a
-`widescreen` subfolder all come with Enhanced mode.  See `BUILDING.md` for the
-details of each.
+## Good to know
 
-### Custom levels and episodes
+- In the wider views, enemies in the extra space are awake and active, which changes the game slightly.
+- Smooth motion adds a little display delay, up to about 60 milliseconds. Turn it off for the snappiest response.
+- There's one quicksave slot per episode.
+- A few full-screen pictures don't have widescreen versions, so they appear in 4:3.
+- Settings and saves live in the game folder, so keep it somewhere writable (not Program Files).
+- **Found a bug?** Please [open an issue](../../issues) and attach `TECHBOT.LOG`. If Techbot crashed on Windows, `TECHBOT.DMP` helps too.
 
-Levels (`.LEV`) and episodes (`.EPI`) made in Shrapnel go in a `LEVELS`
-folder inside the game folder and are played from **U)ser levels** on the
-main menu.  An episode can have its own level order, backdrops, Dr. Proton
-messages and ending; everything else (tiles, actors, sounds) comes from the
-player's own game files, so packs contain only the player's work.
+---
 
-## Shrapnel
+<img width="945" height="161" alt="shrapnel_logo" src="https://github.com/user-attachments/assets/97191597-e546-453d-98e5-d58d6cc2727a" />
 
-Shrapnel edits single levels and whole episodes, either for Techbot or as a
-copy of a DOS episode that the original game can still play.
+# Shrapnel - A Modern Level Editor for "Duke Nukem"
 
-- **Drawn by the game itself.** Tiles, animated tiles, backdrops and every
-  actor appear exactly as the game draws them; a self-test compares
-  Shrapnel's picture with the game's own, pixel for pixel, for every level.
-- **Editing tools.** Select, Move, Magic wand, Pencil, Eraser, Line,
-  Rectangle, Fill and Pick, with cut/copy/paste, flips, find and replace,
-  layer protection (walls, background, backdrop, actors) and full undo
-  history.
-- **Every tile named.** Every tile has a name and most belong to a set of a
-  kind (a 3 x 3 panel, a girder, a border), so the palette is searchable and
-  ordered by look rather than by tile number.  All 94 actors (the game's 90
-  and Techbot's four loose items) are named and placed with their real
-  sprites.
-- **Checks.** What the game relies on (a player start, an exit or a way to
-  end the episode, a key for every lock, a reader for every access card,
-  actor limits, DOS compatibility) is checked as you edit or on demand, with
-  an explanation of each problem.  A reachability search shows where Duke can get to, where he would
-  get stuck, and one way to the exit.
-- **Play-testing.** Play from anywhere in the level, or from the start,
-  right inside the editor and come straight back (F4), or open the project
-  in Techbot.  Reaching the exit records the clear.
-- **Episodes.** Reorder levels by drag and drop, add and remove levels with
-  their hallways, choose each level's two backdrops (including your own
-  pictures, converted to the game's 16 colours), write each level's
-  Dr. Proton message, and pick or write the ending.
-- **A modern interface.** Dark and light themes with an accent colour of
-  your choice, resizable panels, an adjustable interface size, and
-  Material Symbols icons.
+**AI Disclosure: Pretty much the entire project was created by Claude AI. The logo and the example level are the exceptions.**
 
-`BUILDING.md` covers every feature in detail.
+Shrapnel is Techbot's companion: a brand new level editor, named after the game's first episode, *Shrapnel City*. Edit the existing levels, or build entirely new levels and episodes, in a clean, modern interface. It's built on the same code as Techbot, so what you see in the editor is exactly what the game will draw.
 
-## Layout
+| | | |
+| :---: | :---: | :---: |
+| <img width="3840" height="2040" alt="shrap_1" src="https://github.com/user-attachments/assets/2d0a5e28-6a2d-481c-9582-df86cf562876" /> | <img width="3840" height="2040" alt="Screenshot 2026-12-26 201005" src="https://github.com/user-attachments/assets/bb7a66f9-fc1e-4b5f-8f9a-edce58550bd6" /> | <img width="3840" height="2040" alt="Screenshot 2026-12-26 201035" src="https://github.com/user-attachments/assets/66dd6d33-7854-4244-be2a-2e423e8442b6" /> |
+| *Modern, user-friendly interface* | *Explore the game's original levels* | *Learn from the included sample level* |
 
-```
-src/            the decompiled game (C99), shared by Techbot and Shrapnel
-  dn1.h           types, prototypes, coordinate conventions
-  globals.def     every global with its original data-segment offset
-  exe.c           LZEXE 0.91 unpacker + access to the original data segment
-                  (any episode: DN1 offsets are translated for DN2/DN3)
-  episode_map.c   generated: where DN1's data lives in DN2/DN3.EXE
-  ega.c           exact EGA emulation + the original's blit primitives
-  core.c          collision helpers, effect pools, shots
-  player.c        Duke: movement, jumping, hooks, somersaults, firing
-  render.c        map/backdrop drawing, HUD
-  actors1-8.c     all 50+ actor types (one routine each, as in the original)
-  game.c          level loader / actor spawner, new game
-  loop.c          the main game loop (one iteration = one frame)
-  sound.c         PC-speaker effects + the 145 Hz timer interrupt
-  input.c         keyboard interrupt, joystick
-  files.c         data files, demos, saves, settings
-  ui.c, ui_dialogs.c, frontend.c   text, dialogs, menus, high scores, ending
-  main.c          entry point and title/menu flow
-  port.h, port_*.c port enhancements around the game:
-                  TECHBOT.CFG settings (port_cfg.c), cursor menus and Options
-                  (port_menu.c, port_options.c), quicksave and snapshots
-                  (port_qsave.c, port_state.c), smooth motion (port_render.c),
-                  Improved / Wacky sound (port_sound.c), widescreen art
-                  (port_art.c), the Slim HUD (port_hud.c), controller button
-                  names (port_labels.c), custom levels and episodes
-                  (port_pack.c, port_dir.c), the start-up log (port_log.c),
-                  and what Shrapnel needs from the game (port_editor.c,
-                  port_reach.c)
-  third_party/    stb_image.h (public-domain PNG decoder, v2.30)
-  pf_sdl.c        SDL2 platform layer (playable build, controller input)
-  pf_headless.c   deterministic platform layer for automated testing
-shrapnel/
-  src/            the editor (C++17, Dear ImGui on SDL2)
-    main.cpp        the window, panels, menus and play-testing
-    episode.cpp     loading an episode and its levels through the game's code
-    project.cpp     projects (a level or an episode) and the .LEV/.EPI format
-    tools.cpp       painting, lines, rectangles, fills, selections
-    checks.cpp      the level checks
-    picture.cpp     backdrops, and pictures converted into them
-    theme.cpp       the themes, fonts and widgets
-    tile_names.cpp  generated: every tile's name and set
-    selftest.cpp, catalog.cpp   the self-test and the tile/actor catalogue
-  third_party/    Dear ImGui 1.91.9 (MIT), miniz (MIT), Inter (SIL OFL) and
-                  Material Symbols (Apache 2.0) fonts
-  resources/      Shrapnel's icon and version info
-docs/
-  FUNCTION_MAP.md original address -> C function
-  FORMATS.md      file formats and in-memory layouts
-  QUIRKS.md       original bugs that are deliberately preserved
-  VERIFICATION.md emulator comparisons and fuzzing results, all episodes
-  dn1.asm         full annotated disassembly (strings shown as offsets)
-resources/        Techbot's icon (techbot.ico from techbot.png), version info
-                  (techbot.rc) and Slim HUD art
-BUILDING.md       build and run instructions, and every feature in detail
-PORTING.md        plan for widescreen, high frame rate, quicksave, ...
-tools/            unpacker, disassembler, lifter, emulator harness, diff tools,
-                  fuzzing, extract_images.py (pictures/backdrops -> PNG),
-                  make_fonts.py and tile_names.py (Shrapnel's fonts and tile names)
-```
+## Making your first level
 
-## Building and running
+If you've set up Techbot, Shrapnel is already in your game folder.
 
-Full step-by-step instructions (Visual Studio, VS Code, MSYS2, Linux/WSL,
-the verification tools, troubleshooting) are in **[BUILDING.md](BUILDING.md)**.
-The short version, on Windows with Visual Studio 2022 and the SDL2 VC package:
+1. **Run `shrapnel.exe`** (Windows) or `shrapnel` (Linux).
+2. **Choose "New level"** under **Techbot Compatible** and pick an episode's art. You'll start with a small room that already has a player start and an exit. To look around something finished first, choose **"Open the example level"** instead.
+3. **Press F4** to play from wherever your mouse is, right inside the editor, or **Ctrl+F5** to play the level in Techbot.
+4. **Press Ctrl+S** and save it in the `LEVELS` folder inside your game folder. It then appears in Techbot under **U)ser levels**.
+
+**Linux:** the Open and Save windows also need `zenity` to be installed.
+
+## What it can do
+
+**The big ones**
+
+- **Drawn by the game itself.** Tiles, backdrops and all 94 actors appear exactly as they do in the game.
+- **Instant playtesting.** Play from anywhere in the level without leaving the editor, then come straight back.
+- **Level checking.** Shrapnel looks for missing exits, locks without keys and other problems, and explains each one.
+- **Reachability.** It can show where Duke can get to, where he'd get stuck, and one way to the exit.
+- **Whole episodes.** Reorder levels by drag and drop, choose backdrops (including your own pictures), and write Dr. Proton's messages and the ending.
+- **Techbot or DOS.** Make levels and episodes for Techbot, or an episode that the original DOS game can play.
+
+**Also included**
+
+- Painstakingly named, grouped and searchable tiles
+- Select, Move, Magic select, Pencil, Eraser, Line, Rectangle, Fill and Pick tools
+- Cut, copy, paste, flips, find and replace, layer protection and full undo history
+- Patches that change the original levels without touching your game files
+- Prefabs: save a piece of a level and use it again
+- Dark and light themes, your choice of accent colour and an adjustable interface size
+- Remappable keyboard shortcuts
+- A guided tour, and autosave every two minutes
+
+## Current status
+
+- Shrapnel is at version 0.5.0 and still in development. Bug reports are very welcome in [the same place as Techbot's](../../issues). Attach the level if you can.
+- Levels are always 128 x 90 tiles, the same as in the original game.
+- DOS episodes always have ten levels, with the backdrops, notes and ending fixed by the original program.
+- There aren't any ready-made prefabs yet, but you can make your own.
+- Quicksave and quickload are off while playtesting inside the editor.
+
+---
+
+# Under the hood
+
+Everything below is for the curious. You don't need any of it to play, or to make levels.
+
+## How Techbot was made
+
+### Taking it apart
+
+`DN1.EXE` is a compressed 16-bit DOS program written in Turbo C. It was unpacked, then disassembled with purpose-built tools that follow the code from its starting point. Some routines, such as those for the enemies, are only reached through a list the game builds as it runs, so the tools had to learn to find those too.
+
+Episodes 2 and 3 turned out to be the same program with different text and data, so understanding one meant understanding all three.
+
+### Rebuilding it
+
+A converter turned the disassembly into rough C, and every function was then rewritten as readable, structured C with proper names. SDL2 handles the window, sound and controllers.
+
+The game's drawing code runs on an exact emulation of the EGA graphics card it was written for. Graphics, levels, sounds, text and tables are read from your own copy of the game, including from inside the EXE itself.
+
+### Checking it against the original
+
+The **original** program runs in an emulated DOS PC, and Techbot plays the same input beside it. After every frame, a tool compares every game variable, the whole level map and every pixel on screen.
+
+- Episode 1's built-in demo matches for all 2,635 frames, and the demos for Episodes 2 and 3 match too.
+- Levels are also played with random input in both versions and compared in the same way.
+
+The title screens, story pages and endings can't be covered by this method, so they were checked against the disassembly by hand. The full results are in [`docs/VERIFICATION.md`](docs/VERIFICATION.md), and the original bugs that were deliberately kept are in [`docs/QUIRKS.md`](docs/QUIRKS.md).
+
+### The new parts
+
+Techbot's enhancements are built around that verified core, which stays untouched in Original mode.
+
+- **Smooth motion** draws in-between pictures from the positions of everything in the game at each step.
+- **Widescreen art** is stored only as the differences from the original pictures, so none of the game's own artwork is distributed.
+- **Quicksave** takes a snapshot of the entire game. A test saves, plays on and goes back, to check that everything replays identically.
+
+## How Shrapnel was made
+
+Shrapnel is written in C++17 with Dear ImGui on SDL2, and Techbot's decompiled game code is compiled straight into it. That's the key design choice. Shrapnel doesn't have its own idea of what a tile, an actor or a jump looks like: it asks the game.
+
+- **Drawing.** The map is drawn by the game's own drawing code.
+- **Playtesting.** The real game runs inside the editor's window, on the map you're editing. Nothing has to be saved first.
+- **Reachability.** The search runs the game's own movement code, frame by frame, to find everywhere Duke can get to.
+- **Checks.** These are built on the same rules the game uses.
+
+A self-test draws every original level both ways and compares the pixels, saves and reloads every type of file, tries every tool against undo and redo, and runs the checks on deliberately broken levels.
+
+## For developers
+
+On Windows, with Visual Studio 2022 and the SDL2 VC package:
 
 ```
 cmake -B build -A x64 -DCMAKE_PREFIX_PATH=C:/libs/SDL2-2.30.9
@@ -215,75 +192,28 @@ build\Release\techbot.exe --dir C:\games\duke1
 build\Release\shrapnel.exe --dir C:\games\duke1
 ```
 
-Linux / WSL: `make`, then `./build/techbot --dir <game folder>` or
-`./build/shrapnel --dir <game folder>`.
+On Linux, run `make`, then `./build/techbot --dir <game folder>` or `./build/shrapnel --dir <game folder>`. Add `--selftest` to Shrapnel's command to run its self-test. Full instructions, and every feature in detail, are in [BUILDING.md](BUILDING.md).
 
-## How it was made
+| Path | Contents |
+| --- | --- |
+| `src/` | The decompiled game and Techbot's enhancements, shared with Shrapnel |
+| `shrapnel/` | The level editor |
+| `widescreen/` | The widescreen art |
+| `resources/` | Icon, version info and Slim HUD art |
+| `tools/` | Unpacker, disassembler, emulator, comparison tools and release scripts |
+| `docs/` | File formats, function map, quirks, test results and the annotated disassembly |
 
-1. `tools/unlzexe.py` unpacks the LZEXE 0.91 executable.
-2. `tools/dn1dis.py` disassembles it by recursive descent (Turbo C large
-   model: game module at seg 0097, UI/file/sound module at 108E, hand-written
-   EGA routines in the startup segment, C runtime above 14F6), discovering
-   jump tables and the actor routines that are only reached through the
-   runtime function-pointer list.
-3. `tools/lift.py` turns Turbo C idioms into pseudo-C; every function was
-   then rewritten by hand as structured C with named globals.
-   `tools/gen_ui.py` mechanically converts the ~45 straight-line dialog
-   routines (they reference text only by data-segment offset).
-4. `tools/emu/` runs the **original** executable under Unicorn with a small
-   DOS/BIOS/EGA/PIT emulation, plays demos, and dumps the whole data segment,
-   the live map and the displayed screen every frame.
-5. Techbot's enhancements and Shrapnel were then built around the verified
-   core, which stays untouched in Original mode.
+A file-by-file guide is in [`docs/SOURCE_LAYOUT.md`](docs/SOURCE_LAYOUT.md).
 
-## Verification
+## Credits
 
-`pf_headless.c` + `tools/cmp_state.py` compare the port with the original:
-every global (mapped through `globals.def`), the 128x90 map and the displayed
-EGA page, after every game frame.
+- **Duke Nukem** (1991) by Todd Replogle, Allen H. Blum III, George Broussard, Scott Miller and Jim Norwood, published by Apogee Software.
+- **Techbot and Shrapnel:** Built with Claude AI, guided and tested by PaulloDEC.
 
-* Attract-mode demo (MY_DEMO.DN1, level C, 2635 frames): identical state and
-  pixels for all frames.  Episodes 2 and 3 match too (their attract demo,
-  and every level with random input).
-* Fuzzing (`tools/fuzz_levels.py`): each level file is placed in slot 1 and a
-  random scripted input stream is played through the demo-playback path in
-  both the original and the port.  Results: `docs/VERIFICATION.md`.
-  Run it with `DN1_GAME=<game folder> python3 tools/fuzz_levels.py 1,2,3 1,2 2500`
-  (`FUZZ_TIMEOUT` caps each side in seconds; runs that stall in a dialog are
-  compared up to the stall, and a different frame count is reported).
-* Snapshots (quicksave and Shrapnel's play-testing): saving, playing on and
-  going back must replay identically; see "Snapshot and restart checks" in
-  `BUILDING.md`.
-* Shrapnel's self-test (`shrapnel --dir <game folder> --selftest`) draws every
-  level of every episode both ways and compares the pixels, round-trips every
-  map and project file, exercises every editing tool against undo and redo,
-  places every actor, and runs the checks and reachability search against the
-  stock levels and a set of deliberately broken ones.
+## Licence
 
-Reproduce: `python3 tools/unlzexe.py DN1.EXE build/dn1_unpacked.exe`, then
-`python3 tools/emu/run_demo.py build/dn1_unpacked.exe <gamedir copy> ref.bin 3000 5`
-and `./build/dn1_headless --dir <gamedir copy> --exe <unpacked exe> --menu 5 --frames 3000 --dump port.bin`,
-then `python3 tools/cmp_state.py ref.bin port.bin src/globals.def`.
+Techbot and Shrapnel's own code is released under the [MIT licence](LICENSE). PaulloDEC's own artwork is released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), so you can use it however you like.
 
-## Status / limitations
+Both programs use SDL2 (zlib licence) and stb_image (public domain). Shrapnel also uses Dear ImGui (MIT), miniz (MIT), and the fonts Inter (SIL Open Font License 1.1) and Material Symbols Rounded (Apache License 2.0).
 
-* All gameplay code (player, every actor, effects, level loading, main loop,
-  sound, saves, demos) is reconstructed and verified as above, for all three
-  episodes.
-* Front-end screens (title/menu idle timers, story pages, high-score entry,
-  ending) are reconstructed but cannot be covered by demo diffing; their flow
-  was checked against the disassembly only.  `main_menu()` keeps the original
-  keys and return values but its idle/attract timing is simplified.
-* Joystick calibration and the keyboard redefinition screen talk to the PC
-  game port / scancodes directly in the original; the port maps a modern game
-  controller instead (`pf_sdl.c`) and keeps KEYS.DN1 compatibility.
-* Levels are 128 x 90 cells, as in the original; packs can't change that.
-* Shrapnel is still in development: a first-run tour, a sample level,
-  prefabs (reusable pieces of level), remappable editor keys and more
-  accessibility options are planned next.
-
-## Third-party code and fonts
-
-SDL2 (zlib licence), Dear ImGui (MIT), miniz (MIT), stb_image (public
-domain), Inter (SIL Open Font License 1.1) and Material Symbols Rounded
-(Apache License 2.0).  Their licences are in the folders beside them.
+Neither licence covers the original game or its data, which belong to their respective owners. This is an unofficial fan project, not affiliated with or endorsed by them.
