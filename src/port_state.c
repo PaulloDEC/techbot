@@ -94,7 +94,7 @@ void port_state_save(PortState *s)
     s->shot_pass = player_shot_pass;
 }
 
-void port_state_load(const PortState *s)
+void port_state_load_quiet(const PortState *s)
 {
     const StateVar *v;
     size_t off = 0;
@@ -108,6 +108,11 @@ void port_state_load(const PortState *s)
     shots_spent_set(s->spent);
     sound_set_pos(s->sound_pos);
     player_shot_pass = s->shot_pass;
+}
+
+void port_state_load(const PortState *s)
+{
+    port_state_load_quiet(s);
     pf_speaker(0);                       /* nothing left sounding from before */
     dl_reset();                          /* smooth motion starts afresh       */
 }

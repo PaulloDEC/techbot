@@ -847,6 +847,7 @@ static int text_page_wide(const uint8_t *page)
 void pf_present(void)
 {
     static uint8_t idx[320 * 200];
+    if (port_ahead) return;              /* (run-ahead: nothing it draws is shown) */
 #ifdef PF_SDL_EMBED
     if (!embed_live) return;
 #endif
@@ -899,6 +900,7 @@ void pf_service(void)
 {
     uint64_t now;
     int n = 0;
+    port_ahead_abort();                  /* run-ahead's extra update wanted to wait: give it up */
 #ifdef PF_SDL_EMBED
     if (!embed_live) { timer_isr(); ed_spin(); return; }   /* simulated time: timed waits still end */
 #endif
@@ -930,6 +932,7 @@ void pf_service(void)
          * consistent refresh. */
         static uint64_t next_at;
         uint64_t per = present_period();
+        port_ahead_service();            /* the next update worked out ahead (port_ahead.c) */
         if (next_at == 0 || now + 2 * per < next_at) next_at = now;
         if (now >= next_at) {
             present_smooth(now);

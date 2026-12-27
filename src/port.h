@@ -41,6 +41,7 @@ typedef struct {
     uint8_t key_qsave, key_qload; /* keyboard scancodes for quicksave / quickload        */
     uint8_t key_hud;       /* in play: HUD Off <-> Immersive (or Immersive Alt)           */
     int smooth;            /* Enhanced mode in-between frames: 0 off, 30/60/120 fps, -1 = display rate */
+    int run_ahead;         /* with smooth motion: glide towards the next update, worked out ahead (port_ahead.c) */
     int widescreen;        /* Enhanced mode aspect: ASPECT_CLASSIC / ASPECT_WIDE (fill) / ASPECT_16_9 */
     int hud;               /* Enhanced mode HUD: HUD_CLASSIC / HUD_IMMERSIVE / HUD_IMMERSIVE_ALT */
     int sound;             /* Enhanced mode: SND_ORIGINAL / SND_OVERLAP / SND_HIFI         */
@@ -119,6 +120,7 @@ PortState *port_state_new(void);
 void port_state_free(PortState *s);
 void port_state_save(PortState *s);
 void port_state_load(const PortState *s);
+void port_state_load_quiet(const PortState *s);   /* the same, leaving sound and smooth motion alone */
 int  port_state_compare(const PortState *a, const PortState *b);   /* 0 = same */
 uint64_t port_state_hash(const PortState *s);                      /* for tests  */
 /* main.c: called once after start-up (graphics loaded, before the title);
@@ -369,6 +371,15 @@ enum { DL_TILE, DL_SPRITE, DL_GLYPH, DL_GLYPH_OPAQUE, DL_MIRROR };
 extern int dl_capturing, dl_in_world, dl_waiting;
 extern uint8_t dl_group;
 void dl_reset(void);                       /* level start, restore, quickload        */
+/* run-ahead (port_ahead.c): one extra update, worked out from a snapshot and
+ * thrown away, recorded as the frame the smooth motion glides towards */
+extern int port_ahead;                     /* set while it runs: no sound, no waits  */
+void port_ahead_service(void);             /* pf_sdl, between updates: (re)work it out */
+void port_ahead_abort(void);               /* the update wanted to wait: give it up   */
+void dl_ahead_begin(void);
+void dl_ahead_end(int ok);
+int  dl_ahead_ready(void);                 /* a frame ahead of the current one exists */
+extern int dl_ahead_checked, dl_ahead_exact;   /* test aid: predictions compared / exact */
 void dl_begin_frame(void);
 void dl_end_frame(void);
 /* a dialog (box or text) was drawn during this frame; the rectangle is in

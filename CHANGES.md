@@ -18,6 +18,12 @@ that heading becomes its version and date, and its list is the release notes.
   TECHBOT.CFG keeps the mode already chosen.
 - In fullscreen, the mouse cursor now hides 3 seconds after the mouse last
   moved, and comes back when it moves.
+- Run-ahead for smooth motion (Enhanced mode, on by default): the picture no
+  longer trails the game by one update (about 60 ms), so controls answer as
+  quickly with smoothing on as with it off.  *Options > Run-ahead* turns it
+  off.
+- Options menu: *Fullscreen* and *Window size* are now one row, *Display*
+  (Window x1 to x8, or Fullscreen), to make room for *Run-ahead*.
 
 ### Shrapnel
 - Quitting a play-test (Play here, then Esc and Y) no longer asks for a

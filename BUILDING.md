@@ -332,8 +332,23 @@ and the picture is still built from the original tiles and sprites on the
 320x200 grid.  At the end of every update step the image is exactly the
 original's frame.  Animation frames still change at the original rate.
 Dialogs and large jumps (respawn, teleport) are shown without smoothing.
-Smoothing shows each update with up to one update (~60 ms) of extra delay;
-switch it off if you prefer the most immediate response.
+
+**Run-ahead** (*Options > Run-ahead*, on by default) takes away the delay
+gliding would otherwise add.  Without it, the picture glides from the
+previous update to the newest one, so it is always about one update
+(~60 ms) behind the game.  With it, right after each update the next one is
+worked out as well (`src/port_ahead.c`): from an in-memory snapshot of the
+whole game, with the controls as they are held at that moment, recorded,
+and thrown away - the game goes back to the snapshot exactly.  The picture
+then glides from the newest update towards that next one.  When the
+controls change before the real update comes, the next one is worked out
+again, so a press shows within a refresh or two.  The extra update makes no
+sound and never waits: one that would (a message, a fade, the death
+sequence) is given up, and that step glides as without run-ahead.  It is
+off in Original mode, while demos play or record, and in Shrapnel's
+play-tests.  `dn1_headless --ahead-test 1` runs it after every update and
+reports how often the worked-out frame matched the real one exactly (with
+`--dump`, compare against `--ahead-test 0`: the game must be identical).
 
 ### Aspect and HUD (Enhanced mode)
 
@@ -436,7 +451,7 @@ build/dn1_headless --dir <game folder> --export-sounds <output folder>
 | Nearest | plain nearest-neighbour; razor-sharp edges, but at most window sizes some game pixels come out one screen pixel wider or taller than their neighbours |
 
 In windowed mode the window takes the shape of the picture: 4:3, or 16:9
-with a Wide aspect (Enhanced mode), at the *Window size* setting.
+with a Wide aspect (Enhanced mode), at the size chosen under *Display*.
 
 Smooth motion presents on a fixed timeline at the chosen rate (30/60/120 or
 the display's rate), so the frame rate stays at the cap with even spacing.
@@ -545,9 +560,10 @@ keyboard switches them back.
 ### Options menu
 
 *Game Setup > Options* (from the main menu, or F1 > Game Setup during play):
-game mode, menu style (cursor or classic), fullscreen, window size, scaling,
-smooth motion, widescreen, sound, and the
-controller and keyboard remapping screens.  Changes are saved at once.
+game mode, menu style (cursor or classic), display (left/right: *Window x1*
+to *x8*, then *Fullscreen*; confirm switches full screen on and off),
+scaling, smooth motion, run-ahead, aspect, HUD, sound, and the controller
+and keyboard remapping screens.  Changes are saved at once.
 
 ### TECHBOT.CFG
 
@@ -561,6 +577,7 @@ volume = 5             # 0 (off) .. 5 (full), in 20% steps
 mode = enhanced        # enhanced (the default) | original
 menus = cursor         # cursor | classic (letter keys only, exactly as in DOS)
 smooth = display       # Enhanced mode in-between frames: off | 30 | 60 | 120 | display
+run_ahead = on         # with smooth motion: glide towards the next update, worked out ahead
 aspect = wide_16_9     # Enhanced mode: classic (4:3) | wide_16_9 | wide_fill (follows the display)
 hud = classic          # Enhanced mode: classic | slim_overlay | slim_fixed | off
 key.hud = 0x0f         # in play: HUD Off <-> the Slim HUD last used (scancode; 0x0f = Tab)

@@ -67,6 +67,23 @@ static void bonus_pair(uint16_t a, uint16_t b, int si)
 
 void (*port_frame_input)(void);         /* (port) see port.h */
 
+/* one update of everything in the level (port: shared with run-ahead,
+ * port_ahead.c, which runs the same update once more to see what comes next) */
+void simulate(void)
+{
+    int si;
+    dl_group = 0x80; player_update();
+    dl_group = 0x81; update_scores();
+    dl_group = 0x82; update_debris();
+    dl_group = 0x83; update_dust();
+    dl_group = 0x84; update_explosions();
+    dl_group = 0x85; update_shots();
+    dl_group = 0x86; update_eshots();
+    dl_group = 0x87; update_fallers();
+    for (si = 0; si < n_actor_fns; si++) { dl_group = (uint8_t)si; actor_fns[si](); }
+    dl_group = 0x88;
+}
+
 void play_level_loop(void)
 {
     int demo_done = 0;
@@ -129,16 +146,7 @@ resume:
         /* ------------------------------------------------ simulate + draw */
         /* (port) dl_group tags what each routine draws, for smooth motion */
         if (port_frame_input) port_frame_input();   /* (port) Shrapnel: replays, recording */
-        dl_group = 0x80; player_update();
-        dl_group = 0x81; update_scores();
-        dl_group = 0x82; update_debris();
-        dl_group = 0x83; update_dust();
-        dl_group = 0x84; update_explosions();
-        dl_group = 0x85; update_shots();
-        dl_group = 0x86; update_eshots();
-        dl_group = 0x87; update_fallers();
-        for (si = 0; si < n_actor_fns; si++) { dl_group = (uint8_t)si; actor_fns[si](); }
-        dl_group = 0x88;
+        simulate();
         pf_test_midframe();              /* test harness hook (no-op in the game) */
         if (demo_play == 2) {
             if (anim_tick == 0 || anim_tick == 0x20) ui_text(ds_str(0x0B0A), 8, 0x0A);

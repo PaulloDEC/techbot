@@ -54,6 +54,7 @@ void cfg_defaults(void)
     cfg.scaling = SCALE_SHARP;
     cfg.fullscreen = 0;
     cfg.smooth = -1;                     /* match the display */
+    cfg.run_ahead = 1;
     cfg.widescreen = ASPECT_16_9;
     cfg.hud = HUD_CLASSIC;
     cfg.sound = SND_OVERLAP;
@@ -117,6 +118,7 @@ void cfg_load(const char *path_in)
             else if (!strcmp(v, "30") || !strcmp(v, "60") || !strcmp(v, "120")) cfg.smooth = atoi(v);
             else cfg.smooth = -1;                /* display, on, 1, yes */
         }
+        else if (!strcmp(k, "run_ahead")) cfg.run_ahead = strcmp(v, "off") && strcmp(v, "0") && strcmp(v, "no");
         else if (!strcmp(k, "show_fps")) cfg.show_fps = atoi(v) != 0 || !strcmp(v, "yes");
         else if (!strcmp(k, "scaling")) cfg.scaling = !strcmp(v, "nearest") ? SCALE_NEAREST : SCALE_SHARP;
         else if (!strcmp(k, "aspect"))        /* ("wide": the older name of wide_fill) */
@@ -177,6 +179,9 @@ void cfg_save(const char *path)
     if (cfg.smooth == 0) fprintf(f, "smooth = off\n");
     else if (cfg.smooth > 0) fprintf(f, "smooth = %d\n", cfg.smooth);
     else fprintf(f, "smooth = display\n");
+    fprintf(f, "# run_ahead: with smooth motion, glide towards the next update worked out ahead,\n"
+               "# so the picture answers the controls about one update (~60 ms) sooner: on | off\n");
+    fprintf(f, "run_ahead = %s\n", cfg.run_ahead ? "on" : "off");
     fprintf(f, "# scaling: sharp (every pixel the same size) | nearest (plain nearest-neighbour; sizes can vary)\n");
     fprintf(f, "scaling = %s\n", cfg.scaling == SCALE_NEAREST ? "nearest" : "sharp");
     fprintf(f, "# show_fps: frame rate in the window title\nshow_fps = %d\n", cfg.show_fps);

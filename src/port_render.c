@@ -65,6 +65,12 @@ typedef struct {
 static Frame frames[3];      /* previous, current, being recorded              */
 static Frame *prev = &frames[0], *cur = &frames[1], *rec = &frames[2];
 static unsigned serial;
+/* run-ahead (port_ahead.c): the next update, worked out early, valid while
+ * 'cur' is the frame it was worked out after (ahead_serial == serial) */
+static Frame ahead;
+static int ahead_ok;
+static unsigned ahead_serial;
+int dl_ahead_checked, dl_ahead_exact;
 int dl_dbg_cx, dl_dbg_cy, dl_dbg_obj;   /* test aid: last rendered camera / Duke */
 static int jumplog;                     /* test aid: DL_JUMPLOG set */
 int dl_capturing, dl_in_world, dl_waiting;
@@ -153,7 +159,7 @@ int dl_owns_screen(void)
     return 1;
 }
 
-void dl_reset(void) { prev->valid = cur->valid = rec->valid = 0; dl_capturing = 0; }
+void dl_reset(void) { prev->valid = cur->valid = rec->valid = 0; dl_capturing = 0; ahead_ok = 0; }
 
 void dl_begin_frame(void)
 {
@@ -378,23 +384,78 @@ static void match_ops(Frame *a, Frame *b)
     }
 }
 
+/* a reflection reaching above the play window (the original copies the
+ * border and memory outside the page there; the port reflects the world) */
+static void find_mirror_top(Frame *f)
+{
+    int i;
+    f->mirror_top = 0;
+    for (i = 0; i < f->nops; i++)
+        if (f->ops[i].type == DL_MIRROR && f->ops[i].wy - disp_cam_y(f->cam_y) < 61) f->mirror_top = 1;
+}
+
+/* test aid: did the frame worked out ahead turn out exactly as the real one? */
+static int same_frame(const Frame *a, const Frame *b)
+{
+    int i;
+    if (a->cam_x != b->cam_x || a->cam_y != b->cam_y || a->nops != b->nops || a->dirty != b->dirty) return 0;
+    for (i = 0; i < a->nops; i++) {
+        const Op *p = &a->ops[i], *q = &b->ops[i];
+        if (p->type != q->type || p->src != q->src || p->tile != q->tile || p->wx != q->wx || p->wy != q->wy) return 0;
+    }
+    return 1;
+}
+
 void dl_end_frame(void)
 {
     Frame *t;
     if (!dl_capturing) return;
     dl_capturing = 0;
     if (!rec->has_world) rec->valid = 0;
-    {   /* a reflection reaching above the play window (the original copies the
-         * border and memory outside the page there; the port reflects the world) */
-        int i;
-        rec->mirror_top = 0;
-        for (i = 0; i < rec->nops; i++)
-            if (rec->ops[i].type == DL_MIRROR && rec->ops[i].wy - disp_cam_y(rec->cam_y) < 61) rec->mirror_top = 1;
+    find_mirror_top(rec);
+    if (rec->valid && ahead_ok && ahead_serial == serial) {
+        dl_ahead_checked++;
+        if (same_frame(rec, &ahead)) dl_ahead_exact++;
     }
     if (rec->valid && cur->valid) match_ops(cur, rec);
     t = prev; prev = cur; cur = rec; rec = t;
     serial++;
 }
+
+/* ---------------------------------------------------------------- run-ahead:
+ * the extra update records into 'ahead' instead of the frame being recorded,
+ * with everything the recording keeps between frames put back afterwards */
+static Frame *ahead_saved_rec;
+static int sv_direct, sv_ddx0, sv_ddy0, sv_ddx1, sv_ddy1, sv_dlgd, sv_dgx0, sv_dgy0, sv_dgx1, sv_dgy1;
+static int sv_act[5];
+
+void dl_ahead_begin(void)
+{
+    sv_direct = direct; sv_ddx0 = ddx0; sv_ddy0 = ddy0; sv_ddx1 = ddx1; sv_ddy1 = ddy1;
+    sv_dlgd = dlgd; sv_dgx0 = dgx0; sv_dgy0 = dgy0; sv_dgx1 = dgx1; sv_dgy1 = dgy1;
+    sv_act[0] = port_act_left; sv_act[1] = port_act_right; sv_act[2] = port_aud_left;
+    sv_act[3] = port_act_up; sv_act[4] = port_act_down;
+    ahead_ok = 0;
+    ahead_saved_rec = rec;
+    rec = &ahead;
+    dl_begin_frame();
+}
+
+void dl_ahead_end(int ok)
+{
+    dl_capturing = 0;
+    if (!rec->has_world) rec->valid = 0;
+    find_mirror_top(rec);
+    ahead_ok = ok && rec->valid && !rec->dirty && cur->valid;
+    if (ahead_ok) { match_ops(cur, rec); ahead_serial = serial; }
+    rec = ahead_saved_rec;
+    direct = sv_direct; ddx0 = sv_ddx0; ddy0 = sv_ddy0; ddx1 = sv_ddx1; ddy1 = sv_ddy1;
+    dlgd = sv_dlgd; dgx0 = sv_dgx0; dgy0 = sv_dgy0; dgx1 = sv_dgx1; dgy1 = sv_dgy1;
+    port_act_left = sv_act[0]; port_act_right = sv_act[1]; port_aud_left = sv_act[2];
+    port_act_up = sv_act[3]; port_act_down = sv_act[4];
+}
+
+int dl_ahead_ready(void) { return ahead_ok && ahead_serial == serial && cur->valid; }
 
 /* ---------------------------------------------------------------- drawing */
 static uint8_t winbuf[ABOVE + VIEW_HMAX][VIEW_MAX];
@@ -550,13 +611,32 @@ static int can_glide(double alpha)
     return 1;
 }
 
+/* run-ahead: glide from the current frame towards the one worked out ahead
+ * (as if they were the previous and the current one).  Only when that glide
+ * is possible: anything else (a jump, a dialog) shows the real frame. */
+static Frame *sw_prev, *sw_cur;
+static int ahead_begin(double *alpha)
+{
+    double a = *alpha >= 1.0 ? 0.999 : *alpha;   /* (a late update: stay at the frame ahead) */
+    if (!dl_ahead_ready()) return 0;
+    sw_prev = prev; sw_cur = cur;
+    prev = cur; cur = &ahead;
+    if (!can_glide(a)) { prev = sw_prev; cur = sw_cur; return 0; }
+    *alpha = a;
+    return 1;
+}
+static void ahead_end(void) { prev = sw_prev; cur = sw_cur; }
+
 int dl_render(double alpha, uint8_t *idx)
 {
     int y;
     if (!smooth_on() || !cur->valid || cur->dirty) return 0;
     if (alpha < 0) alpha = 0;
     view_w = WIN_W; view_h = WIN_H; wide_backdrop = 0;
-    if (!can_glide(alpha)) {
+    if (ahead_begin(&alpha)) {
+        render_view(alpha, 1);
+        ahead_end();
+    } else if (!can_glide(alpha)) {
         /* show the exact frame - unless it has a mirror reflecting from above
          * the window, which the port draws differently: switching between the
          * two would make the mirror flicker */
@@ -574,7 +654,8 @@ int dl_render_wide(double alpha, uint8_t *dst, int stride)
     if (!dl_active() || !f) return 0;
     if (alpha < 0) alpha = 0;
     view_w = dl_view_w; view_h = dl_view_h; wide_backdrop = 1;
-    if (f == cur) render_view(alpha, can_glide(alpha));
+    if (f == cur && ahead_begin(&alpha)) { render_view(alpha, 1); ahead_end(); }
+    else if (f == cur) render_view(alpha, can_glide(alpha));
     else {                                       /* first frame: no previous one to glide from */
         Frame *save = cur;
         cur = f; render_view(1.0, 0); cur = save;

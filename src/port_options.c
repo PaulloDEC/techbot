@@ -379,16 +379,17 @@ void ui_options(int x)
     static const int rows[12] = { 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 };
     MenuItem it[12];
     int sel = 0, dir, k;
-    char v[12];
+    char v[16];
     items(it, rows, 12, x);
     for (;;) {
         frame_at(x, "Options", 6);
         row(x, 8,  "Game mode", cfg.mode == MODE_ENHANCED ? "Enhanced" : "Original");
         row(x, 9,  "Menus", cfg.cursor_menus ? "Cursor" : "Classic");
-        row(x, 10,  "Fullscreen", cfg.fullscreen ? "On" : "Off");
-        snprintf(v, sizeof v, "x%d", cfg.scale);
-        row(x, 11, "Window size", v);
-        row(x, 12, "Scaling", cfg.scaling == SCALE_NEAREST ? "Nearest" : "Sharp");
+        /* one row for both: full screen, or a window of that size */
+        if (cfg.fullscreen) strcpy(v, "Fullscreen");
+        else snprintf(v, sizeof v, "Window x%d", cfg.scale);
+        row(x, 10, "Display", v);
+        row(x, 11, "Scaling", cfg.scaling == SCALE_NEAREST ? "Nearest" : "Sharp");
         /* smooth motion is an Enhanced-mode feature: Original shows every
          * frame exactly as DN1.EXE drew it */
         {
@@ -397,7 +398,9 @@ void ui_options(int x)
             else if (cfg.smooth > 0) snprintf(sm, sizeof sm, "%d fps", cfg.smooth);
             else strcpy(sm, "Display");
             if (cfg.smooth && cfg.mode != MODE_ENHANCED) strcpy(sm, "Enh. only");
-            row(x, 13, "Smoothing", sm);
+            row(x, 12, "Smoothing", sm);
+            /* run-ahead (port_ahead.c): with smooth motion only, in Enhanced mode */
+            row(x, 13, "Run-ahead", cfg.mode != MODE_ENHANCED ? "Enh. only" : cfg.run_ahead ? "On" : "Off");
         }
         row(x, 14, "Aspect", !cfg.widescreen ? "Classic" : cfg.mode != MODE_ENHANCED ? "Enh. only"
                                : cfg.widescreen == ASPECT_16_9 ? "Wide (16:9)" : "Wide (Fill)");
@@ -417,15 +420,18 @@ void ui_options(int x)
             pf_apply_settings();
             break;
         case 1: cfg.cursor_menus = !cfg.cursor_menus; break;
-        case 2: cfg.fullscreen = !cfg.fullscreen; pf_apply_settings(); break;
-        case 3:
-            cfg.scale += dir < 0 ? -1 : 1;
-            if (cfg.scale < 1) cfg.scale = 8;
-            if (cfg.scale > 8) cfg.scale = 1;
+        case 2:     /* left/right: Window x1 .. x8, Fullscreen; confirm: full screen on/off */
+            if (!dir) cfg.fullscreen = !cfg.fullscreen;
+            else if (cfg.fullscreen) { cfg.fullscreen = 0; cfg.scale = dir < 0 ? 8 : 1; }
+            else {
+                cfg.scale += dir;
+                if (cfg.scale < 1 || cfg.scale > 8) { cfg.fullscreen = 1; cfg.scale = cfg.scale < 1 ? 1 : 8; }
+            }
             pf_apply_settings();
             break;
-        case 4: cfg.scaling = !cfg.scaling; break;
-        case 5: {   /* Off, 30, 60, 120, Display (left/right steps through them) */
+        case 3: cfg.scaling = !cfg.scaling; break;
+        case 5: cfg.run_ahead = !cfg.run_ahead; break;
+        case 4: {   /* Off, 30, 60, 120, Display (left/right steps through them) */
             static const int steps[5] = { 0, 30, 60, 120, -1 };
             int i, cur = 4;
             for (i = 0; i < 5; i++) if (steps[i] == cfg.smooth) cur = i;

@@ -78,9 +78,11 @@ static void tick(void)
     while (script_pos < n_script && script[script_pos].t <= tick_no) keyboard_isr((uint8_t)script[script_pos++].sc);
     while (snap_pos < n_snaps && snaps[snap_pos] <= tick_no) save_shot(-snaps[snap_pos++]);
 }
-void pf_service(void) { tick(); }
+/* --ahead-test: run-ahead's extra update after every update, as pf_sdl does */
+static int ahead_test;
+void pf_service(void) { port_ahead_abort(); tick(); if (ahead_test) port_ahead_service(); }
 void pf_present(void) { }
-void pf_delay_ms(unsigned ms) { unsigned n = ms * 145 / 1000 + 1; while (n--) tick(); }
+void pf_delay_ms(unsigned ms) { unsigned n = ms * 145 / 1000 + 1; port_ahead_abort(); while (n--) tick(); }
 int  pf_joystick_buttons(void) { return 0xFF; }
 /* HINT_AT=frame: show a hint popup inside that game frame (like the game does) */
 void hint_soda(void);
@@ -117,7 +119,7 @@ void pf_speaker(uint16_t div) { (void)div; }
 void pf_audio_lock(void) {}
 void pf_audio_unlock(void) {}
 void pf_restart(void) { pf_exit(0); }
-void pf_exit(int code) { if (dump) fclose(dump); exit(code); }
+void pf_exit(int code) { if (dump) fclose(dump); if (ahead_test) printf("ahead: %d updates checked, %d worked out exactly\n", dl_ahead_checked, dl_ahead_exact); exit(code); }
 
 /* PPM screenshot of a page */
 static void save_shot(long n)
@@ -419,6 +421,9 @@ int main(int argc, char **argv)
             while (*p && n_wshots < 400) { wshots[n_wshots++] = strtol(p, &p, 10); if (*p == ',') p++; }
         }
         else if (!strcmp(argv[i], "--export-sounds") && i + 1 < argc) export_dir = argv[++i];
+        else if (!strcmp(argv[i], "--ahead-test") && i + 1 < argc) {   /* 0: the same settings without it */
+            cfg.mode = MODE_ENHANCED; cfg.smooth = 1; cfg.run_ahead = 1; ahead_test = atoi(argv[++i]);
+        }
         else if (!strcmp(argv[i], "--dl-test")) { dl_test = 1; cfg.mode = MODE_ENHANCED; cfg.smooth = 1; }
         else if (!strcmp(argv[i], "--qsave")) { cfg.key_qsave = 0x3F; cfg.key_qload = 0x43; }
         else if (!strcmp(argv[i], "--script") && i + 1 < argc) {
